@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vidya Hub — Student Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF6EC;
+    --bg-soft: #F3ECDC;
+    --ink: #1B1B2F;
+    --ink-soft: #5B5A72;
+    --primary: #223A5E;
+    --primary-dark: #172940;
+    --coral: #EA5455;
+    --yellow: #FFC145;
+    --green: #2E9E83;
+    --purple: #7A5CFA;
+    --card-white: #FFFFFF;
+    --radius: 20px;
+    --shadow: 0 12px 30px rgba(23, 41, 64, 0.10);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .display{
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .mono{ font-family: 'JetBrains Mono', monospace; }
+
+  a{ text-decoration: none; color: inherit; }
+  ul{ list-style: none; }
+  img{ max-width: 100%; display:block; }
+
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  :focus-visible{
+    outline: 3px solid var(--purple);
+    outline-offset: 3px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(251, 246, 236, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+    gap: 24px;
+  }
+
+  .logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .logo-badge{
+    width: 38px; height: 38px;
+    background: var(--coral);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    display:flex; align-items:center; justify-content:center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transform: rotate(-6deg);
+  }
+
+  .nav-links{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .nav-links a{
+    padding: 9px 16px;
+    border-radius: 30px;
+    color: var(--primary);
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .nav-links a:hover{
+    background: var(--bg-soft);
+  }
+
+  .nav-actions{
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 2.5px solid var(--ink);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover{ transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active{ transform: translate(0,0); box-shadow: none; }
+
+  .btn-ghost{ background: transparent; color: var(--primary); }
+  .btn-solid{ background: var(--ink); color: var(--bg); }
+  .btn-coral{ background: var(--coral); color: white; }
+  .btn-yellow{ background: var(--yellow); color: var(--ink); }
+  .btn-green{ background: var(--green); color: white; }
+
+  .menu-toggle{ display:none; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 88px 0 60px;
+    position: relative;
+  }
+  .hero .wrap{
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 50px;
+    align-items: center;
+  }
+
+  .eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 30px;
+    border: 2px solid var(--ink);
+    margin-bottom: 22px;
+    text-transform: uppercase;
+  }
+
+  .hero h1{
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .hero h1 .hl{
+    color: var(--coral);
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .hero p.lead{
+    font-size: 1.12rem;
+    color: var(--ink-soft);
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+
+  .hero-ctas{
+    display: flex;
+    gap: 14px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .trust-row{
+    display: flex;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+  .trust-row .item{
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot{
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  /* ---- Hero visual: fanned stack of "cards" (signature element) ---- */
+  .card-stack{
+    position: relative;
+    height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .id-card{
+    position: absolute;
+    width: 260px;
+    border-radius: 18px;
+    border: 2.5px solid var(--ink);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+  }
+  .card-1{
+    background: var(--card-white);
+    transform: rotate(-11deg) translate(-70px, 10px);
+    z-index: 1;
+  }
+  .card-2{
+    background: var(--yellow);
+    transform: rotate(4deg) translate(60px, -30px);
+    z-index: 2;
+  }
+  .card-3{
+    background: var(--primary);
+    color: white;
+    transform: rotate(-3deg) translate(-10px, -70px);
+    z-index: 3;
+    width: 240px;
+  }
+  .id-card .tag{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.65;
+    margin-bottom: 10px;
+  }
+  .id-card .row{
+    display:flex; justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 6px 0;
+    border-bottom: 1.5px dashed currentColor;
+    opacity: 0.9;
+  }
+  .id-card .row:last-child{ border-bottom: none; }
+  .id-card .row b{ font-weight: 700; }
+  .avatar-dot{
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--coral);
+    border: 2px solid var(--ink);
+    margin-bottom: 12px;
+  }
+  .card-2 .avatar-dot{ background: var(--purple); }
+  .card-3 .avatar-dot{ background: var(--green); border-color: white; }
+
+  .floaty{
+    position: absolute;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+  }
+  .floaty-1{ width: 26px; height: 26px; background: var(--green); top: 20px; right: 40px; }
+  .floaty-2{ width: 18px; height: 18px; background: var(--coral); bottom: 30px; left: 10px; }
+
+  /* ---------- STAT STRIP ---------- */
+  .stat-strip{
+    background: var(--ink);
+    color: var(--bg);
+    padding: 26px 0;
+    overflow: hidden;
+    border-top: 2.5px solid var(--ink);
+    border-bottom: 2.5px solid var(--ink);
+  }
+  .stat-strip .wrap{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    text-align: center;
+  }
+  .stat-strip .num{
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+  }
+  .stat-strip .num.c1{ color: var(--yellow); }
+  .stat-strip .num.c2{ color: var(--coral); }
+  .stat-strip .num.c3{ color: var(--green); }
+  .stat-strip .num.c4{ color: var(--purple); }
+  .stat-strip .lbl{
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding: 90px 0; }
+  .section-head{
+    max-width: 620px;
+    margin-bottom: 54px;
+  }
+  .section-head .eyebrow{ background: var(--green); }
+  .section-head h2{
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    margin-bottom: 14px;
+  }
+  .section-head p{
+    color: var(--ink-soft);
+    font-size: 1.03rem;
+  }
+
+  /* ---------- FEATURES ---------- */
+  .features-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .feature-card{
+    background: var(--card-white);
+    border: 2.5px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+  }
+  .feature-card:hover{
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+  }
+  .f-icon{
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    border: 2.5px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    font-size: 1.4rem;
+  }
+  .feature-card h3{ font-size: 1.18rem; margin-bottom: 10px; }
+  .feature-card p{ color: var(--ink-soft); font-size: 0.94rem; }
+  .f-icon.bg-coral{ background: var(--coral); }
+  .f-icon.bg-yellow{ background: var(--yellow); }
+  .f-icon.bg-green{ background: var(--green); }
+  .f-icon.bg-purple{ background: var(--purple); }
+  .f-icon.bg-primary{ background: var(--primary); }
+
+  /* ---------- ABOUT ---------- */
+  .about{
+    background: var(--bg-soft);
+    border-top: 2.5px solid var(--ink);
+    border-bottom: 2.5px solid var(--ink);
+  }
+  .about .wrap{
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 60px;
+    align-items: center;
+  }
+  .about-visual{
+    background: var(--primary);
+    border: 2.5px solid var(--ink);
+    border-radius: var(--radius);
+    height: 320px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-visual .grid-lines{
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+  .about-visual .big-mark{
+    position: absolute;
+    bottom: -20px; right: -10px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 8rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.10);
+  }
+  .about-visual .chip{
+    position: absolute;
+    top: 26px; left: 26px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 30px;
+    padding: 7px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .about h2{ font-size: clamp(1.8rem, 3vw, 2.3rem); margin-bottom: 18px; }
+  .about p{ color: var(--ink-soft); margin-bottom: 16px; font-size: 1rem; }
+  .about-list{ margin-top: 22px; display: grid; gap: 12px; }
+  .about-list li{
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .check{
+    width: 22px; height: 22px;
+    background: var(--green);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display:flex; align-items:center; justify-content:center;
+    color: white; font-size: 0.7rem; font-weight: 700;
+  }
+
+  /* ---------- ACCESS / LOGIN CTA ---------- */
+  .access .wrap{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .access-card{
+    border-radius: var(--radius);
+    border: 2.5px solid var(--ink);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .access-card.admin{ background: var(--primary); color: white; }
+  .access-card.student{ background: var(--coral); color: white; }
+  .access-card .tag-mono{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .access-card h3{ font-size: 1.7rem; margin-bottom: 12px; }
+  .access-card p{ opacity: 0.9; margin-bottom: 26px; max-width: 360px; }
+  .access-card .btn{ border-color: white; }
+  .access-card.admin .btn-solid{ background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+  .access-card.student .btn-solid{ background: white; color: var(--coral); border-color: var(--ink); }
+  .access-card .deco{
+    position: absolute;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 2.5px dashed rgba(255,255,255,0.3);
+    right: -50px; bottom: -60px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background: var(--ink);
+    color: var(--bg);
+    padding: 60px 0 26px;
+  }
+  .footer-grid{
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 46px;
+  }
+  .footer-grid h4{
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+    color: var(--yellow);
+  }
+  .footer-grid ul{ display: grid; gap: 10px; }
+  .footer-grid a{ font-size: 0.9rem; opacity: 0.78; }
+  .footer-grid a:hover{ opacity: 1; }
+  .footer-brand p{ opacity: 0.7; font-size: 0.9rem; margin-top: 12px; max-width: 280px; }
+  .footer-bottom{
+    border-top: 1.5px solid rgba(255,255,255,0.15);
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.82rem;
+    opacity: 0.65;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px){
+    .hero .wrap, .about .wrap, .access .wrap{ grid-template-columns: 1fr; }
+    .features-grid{ grid-template-columns: repeat(2, 1fr); }
+    .stat-strip .wrap{ grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+    .footer-grid{ grid-template-columns: 1fr 1fr; }
+    .card-stack{ height: 340px; margin-top: 20px; }
+    .about-visual{ height: 240px; }
+  }
+
+  @media (max-width: 720px){
+    .nav-links{ display: none; }
+    .menu-toggle{
+      display: flex;
+      width: 42px; height: 42px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      align-items: center; justify-content: center;
+      background: var(--yellow);
+      cursor: pointer;
+    }
+    .nav-actions .btn span{ display: none; }
+    .nav-actions .btn{ padding: 10px 14px; }
+    .features-grid{ grid-template-columns: 1fr; }
+    .footer-grid{ grid-template-columns: 1fr; }
+    .hero{ padding-top: 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="#home" class="logo">
+      <span class="logo-badge">V</span>
+      Vidya Hub
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About Us</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="admin.html" class="btn btn-ghost"><span>Admin</span> 🛡️</a>
+      <a href="#student" class="btn btn-solid"><span>Student Login</span> →</a>
+    </div>
+  </nav>
+</header>
+
+<main id="home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">🎓 Campus, simplified</span>
+        <h1>Every student record, <span class="hl">one tidy dashboard.</span></h1>
+        <p class="lead">Attendance, grades, fees and timetables — Vidya Hub keeps your whole school organised so teachers can teach and students can focus on learning.</p>
+        <div class="hero-ctas">
+          <a href="#student" class="btn btn-coral">Student Login →</a>
+          <a href="#admin" class="btn btn-ghost">Admin Portal 🛡️</a>
+        </div>
+        <div class="trust-row">
+          <span class="item"><span class="dot"></span> Used by 120+ schools</span>
+          <span class="item"><span class="dot"></span> 99.9% uptime</span>
+          <span class="item"><span class="dot"></span> Data backed up daily</span>
+        </div>
+      </div>
+
+      <div class="card-stack">
+        <div class="floaty floaty-1"></div>
+        <div class="floaty floaty-2"></div>
+        <div class="id-card card-1">
+          <div class="tag">Attendance</div>
+          <div class="avatar-dot"></div>
+          <div class="row"><span>Present days</span><b>142</b></div>
+          <div class="row"><span>Absent days</span><b>3</b></div>
+          <div class="row"><span>Attendance %</span><b>97.9%</b></div>
+        </div>
+        <div class="id-card card-2">
+          <div class="tag">Report Card</div>
+          <div class="avatar-dot"></div>
+          <div class="row"><span>Maths</span><b>A+</b></div>
+          <div class="row"><span>Science</span><b>A</b></div>
+          <div class="row"><span>Overall</span><b>92%</b></div>
+        </div>
+        <div class="id-card card-3">
+          <div class="tag">Student ID</div>
+          <div class="avatar-dot"></div>
+          <div class="row"><span>Name</span><b>Riya Shah</b></div>
+          <div class="row"><span>Class</span><b>10 - B</b></div>
+          <div class="row"><span>Roll No.</span><b>#24</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAT STRIP -->
+  <div class="stat-strip">
+    <div class="wrap">
+      <div><div class="num c1 mono">12,400+</div><div class="lbl">Students managed</div></div>
+      <div><div class="num c2 mono">120+</div><div class="lbl">Partner schools</div></div>
+      <div><div class="num c3 mono">860+</div><div class="lbl">Teachers onboard</div></div>
+      <div><div class="num c4 mono">99.9%</div><div class="lbl">Platform uptime</div></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">⚡ What's inside</span>
+        <h2>Everything a school office actually needs</h2>
+        <p>No clutter, no confusing menus — just the tools teachers, admins and students use every single day.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="f-icon bg-coral">📋</div>
+          <h3>Attendance Tracking</h3>
+          <p>Mark daily attendance in seconds and generate monthly reports automatically.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon bg-yellow">📝</div>
+          <h3>Exams & Grades</h3>
+          <p>Record marks, auto-calculate results, and share report cards instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon bg-green">💳</div>
+          <h3>Fee Management</h3>
+          <p>Track payments, send reminders and issue receipts without the paperwork.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon bg-purple">🗓️</div>
+          <h3>Timetable Builder</h3>
+          <p>Create clash-free class schedules and publish updates to everyone at once.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon bg-primary">📢</div>
+          <h3>Notices & Circulars</h3>
+          <p>Send announcements straight to student and parent dashboards.</p>
+        </div>
+        <div class="feature-card">
+          <div class="f-icon bg-coral">📚</div>
+          <h3>Library Records</h3>
+          <p>Track issued books, due dates and fines from a single simple list.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about">
+    <div class="wrap">
+      <div class="about-visual">
+        <div class="grid-lines"></div>
+        <span class="chip">EST. 2018</span>
+        <div class="big-mark">VH</div>
+      </div>
+      <div>
+        <span class="eyebrow">🏫 About Us</span>
+        <h2>Built by teachers, for busy school offices</h2>
+        <p>Vidya Hub started as a spreadsheet fix for one overworked school clerk — today it helps schools across the state replace paper registers with a single organised system.</p>
+        <p>We believe school software should feel as simple as a notebook, not as complicated as a bank. That's the whole design brief we hold ourselves to.</p>
+        <ul class="about-list">
+          <li><span class="check">✓</span> Simple enough for a first day on the job</li>
+          <li><span class="check">✓</span> Secure student data, backed up daily</li>
+          <li><span class="check">✓</span> Free onboarding support for every school</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCESS / LOGIN -->
+  <section id="access">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" style="background:var(--purple)">🔑 Get in</span>
+        <h2>Head straight to your dashboard</h2>
+      </div>
+      <div class="wrap" style="padding:0;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;" class="access-inner">
+          <div id="admin" class="access-card admin">
+            <div class="deco"></div>
+            <div class="tag-mono">For staff</div>
+            <h3>Admin Portal</h3>
+            <p>Manage students, teachers, fees and school-wide records from one control panel.</p>
+            <a href="#" class="btn btn-solid">Go to Admin Login →</a>
+          </div>
+          <div id="student" class="access-card student">
+            <div class="deco"></div>
+            <div class="tag-mono">For learners</div>
+            <h3>Student Login</h3>
+            <p>Check attendance, grades, timetable and notices — all from your own dashboard.</p>
+            <a href="#" class="btn btn-solid">Go to Student Login →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo" style="color:var(--bg);">
+          <span class="logo-badge">V</span> Vidya Hub
+        </a>
+        <p>A simple, colourful student management system for schools that want less paperwork and more classroom time.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#features">Features</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Access</h4>
+        <ul>
+          <li><a href="#admin">Admin Portal</a></li>
+          <li><a href="#student">Student Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@vidyahub.example">hello@vidyahub.example</a></li>
+          <li><a href="tel:+911234567890">+91 12345 67890</a></li>
+          <li><a href="#">Rajkot, Gujarat</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Vidya Hub. All rights reserved.</span>
+      <span>Made for schools, by educators.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

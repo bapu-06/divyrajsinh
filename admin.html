@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Vidya Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF6EC;
+    --bg-soft: #F3ECDC;
+    --ink: #1B1B2F;
+    --ink-soft: #5B5A72;
+    --primary: #223A5E;
+    --primary-dark: #172940;
+    --coral: #EA5455;
+    --yellow: #FFC145;
+    --green: #2E9E83;
+    --purple: #7A5CFA;
+    --card-white: #FFFFFF;
+    --radius: 18px;
+    --shadow: 0 12px 30px rgba(23, 41, 64, 0.10);
+    --sidebar-w: 250px;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+  }
+  h1,h2,h3,.display{ font-family:'Fredoka', sans-serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ text-decoration:none; color:inherit; }
+  ul{ list-style:none; }
+  button{ font-family:'Inter', sans-serif; cursor:pointer; }
+  :focus-visible{ outline:3px solid var(--purple); outline-offset:2px; }
+
+  /* ---------- LAYOUT ---------- */
+  .app{ display:flex; min-height:100vh; }
+
+  /* Sidebar */
+  .sidebar{
+    width: var(--sidebar-w);
+    background: var(--primary);
+    color: white;
+    flex-shrink:0;
+    padding: 26px 18px;
+    position: sticky; top:0; height:100vh;
+    display:flex; flex-direction:column;
+  }
+  .sb-logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fredoka', sans-serif; font-weight:700; font-size:1.25rem;
+    margin-bottom: 34px; padding: 0 6px;
+  }
+  .sb-badge{
+    width:36px; height:36px; background:var(--coral);
+    border:2.5px solid var(--ink); border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; transform:rotate(-6deg);
+  }
+  .sb-nav{ display:flex; flex-direction:column; gap:6px; flex:1; }
+  .sb-link{
+    display:flex; align-items:center; gap:12px;
+    padding: 12px 14px; border-radius: 12px;
+    font-weight:600; font-size:0.95rem;
+    color: rgba(255,255,255,0.75);
+    border: 2px solid transparent;
+    transition: background .15s ease, color .15s ease;
+    background:none;
+    width:100%; text-align:left;
+  }
+  .sb-link .ic{ font-size:1.1rem; width:22px; text-align:center; }
+  .sb-link:hover{ background: rgba(255,255,255,0.08); color:white; }
+  .sb-link.active{
+    background: var(--card-white);
+    color: var(--primary);
+    border-color: var(--ink);
+  }
+  .sb-foot{
+    border-top: 1.5px solid rgba(255,255,255,0.15);
+    padding-top: 16px; margin-top: 16px;
+  }
+  .sb-foot a{
+    display:flex; align-items:center; gap:10px;
+    font-size:0.88rem; font-weight:600;
+    color: rgba(255,255,255,0.7); padding: 8px 6px;
+  }
+  .sb-foot a:hover{ color: var(--yellow); }
+
+  /* Main content */
+  .main{ flex:1; min-width:0; }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 34px;
+    background: var(--bg);
+    border-bottom: 2.5px solid var(--ink);
+    position: sticky; top:0; z-index:5;
+  }
+  .topbar h2{ font-size:1.35rem; }
+  .topbar .sub{ color:var(--ink-soft); font-size:0.85rem; font-weight:500; margin-top:2px; }
+  .admin-chip{
+    display:flex; align-items:center; gap:10px;
+    background: var(--card-white); border:2.5px solid var(--ink);
+    border-radius: 30px; padding: 7px 14px 7px 7px;
+    font-weight:600; font-size:0.88rem;
+  }
+  .admin-chip .av{
+    width:30px; height:30px; border-radius:50%;
+    background: var(--yellow); border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size:0.85rem;
+  }
+  .content{ padding: 30px 34px 60px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation: fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- Reusable bits ---------- */
+  .stats-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom: 30px;
+  }
+  .stat-card{
+    background: var(--card-white); border:2.5px solid var(--ink); border-radius: var(--radius);
+    padding: 20px; position:relative; overflow:hidden;
+  }
+  .stat-card .num{ font-family:'Fredoka',sans-serif; font-size:2rem; font-weight:700; }
+  .stat-card .lbl{ font-size:0.82rem; color:var(--ink-soft); font-weight:600; margin-top:2px; }
+  .stat-card .ic{
+    position:absolute; right:14px; top:14px; font-size:1.4rem; opacity:0.8;
+  }
+  .stat-card.c1{ border-color:var(--ink); } .stat-card.c1 .num{ color:var(--coral); }
+  .stat-card.c2 .num{ color:var(--green); }
+  .stat-card.c3 .num{ color:var(--purple); }
+  .stat-card.c4 .num{ color:var(--primary); }
+
+  .panel{
+    background: var(--card-white); border:2.5px solid var(--ink); border-radius: var(--radius);
+    padding: 26px; margin-bottom: 26px;
+  }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+  .panel-head h3{ font-size:1.1rem; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.05em;
+    background: var(--bg-soft); border:2px solid var(--ink); border-radius:30px;
+    padding: 5px 12px; margin-bottom:10px;
+  }
+
+  .grid-2{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  .grid-3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:16px; }
+
+  .field{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+  .field label{ font-size:0.83rem; font-weight:700; color:var(--ink); }
+  .field input, .field select, .field textarea{
+    font-family:'Inter', sans-serif; font-size:0.94rem;
+    padding: 11px 13px; border-radius: 10px;
+    border: 2px solid var(--ink); background: var(--bg);
+    color: var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:3px solid var(--purple); outline-offset:1px; }
+  .field textarea{ resize:vertical; min-height:80px; font-family:'Inter',sans-serif; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 11px 20px; border-radius: 30px;
+    font-weight:600; font-size:0.9rem;
+    border: 2.5px solid var(--ink); cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+    background: var(--card-white); color:var(--ink);
+  }
+  .btn:hover{ transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active{ transform: translate(0,0); box-shadow:none; }
+  .btn-coral{ background: var(--coral); color:white; }
+  .btn-green{ background: var(--green); color:white; }
+  .btn-primary{ background: var(--primary); color:white; }
+  .btn-yellow{ background: var(--yellow); color:var(--ink); }
+  .btn-sm{ padding: 7px 14px; font-size:0.8rem; }
+  .btn-ghost{ background:transparent; }
+
+  table{ width:100%; border-collapse: collapse; }
+  th{
+    text-align:left; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em;
+    color: var(--ink-soft); padding: 10px 12px; border-bottom: 2.5px solid var(--ink);
+  }
+  td{ padding: 12px; border-bottom: 1.5px solid var(--bg-soft); font-size:0.92rem; vertical-align:middle; }
+  tr:last-child td{ border-bottom:none; }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 4px 11px; border-radius:30px; font-size:0.76rem; font-weight:700;
+    border: 1.5px solid var(--ink);
+  }
+  .pill.green{ background: rgba(46,158,131,0.15); color: var(--green); }
+  .pill.purple{ background: rgba(122,92,250,0.15); color: var(--purple); }
+  .pill.coral{ background: rgba(234,84,85,0.12); color: var(--coral); }
+
+  .cred-box{
+    display:flex; align-items:center; gap:6px;
+    background: var(--bg-soft); border:1.5px dashed var(--ink);
+    border-radius:8px; padding: 4px 9px; font-size:0.82rem;
+  }
+  .eye-btn{
+    background:none; border:none; font-size:0.85rem; padding:2px;
+  }
+  .row-actions{ display:flex; gap:8px; }
+  .icon-btn{
+    width:32px; height:32px; border-radius:8px;
+    border:2px solid var(--ink); background:var(--card-white);
+    display:flex; align-items:center; justify-content:center; font-size:0.85rem;
+  }
+  .icon-btn:hover{ background: var(--bg-soft); }
+  .icon-btn.danger:hover{ background: var(--coral); color:white; }
+
+  .empty-state{
+    text-align:center; padding: 40px 20px; color:var(--ink-soft);
+  }
+  .empty-state .em-ic{ font-size:2.2rem; margin-bottom:10px; }
+
+  .toast{
+    position: fixed; bottom: 26px; right: 26px;
+    background: var(--ink); color: var(--bg);
+    padding: 14px 20px; border-radius: 12px;
+    font-weight:600; font-size:0.88rem;
+    box-shadow: var(--shadow);
+    display:flex; align-items:center; gap:10px;
+    transform: translateY(120px); opacity:0;
+    transition: transform .3s ease, opacity .3s ease;
+    z-index: 200;
+  }
+  .toast.show{ transform:translateY(0); opacity:1; }
+
+  .hw-card, .notice-card{
+    border:2px solid var(--ink); border-radius:14px; padding:16px 18px;
+    margin-bottom:12px; background: var(--bg-soft);
+    display:flex; justify-content:space-between; gap:12px; align-items:flex-start;
+  }
+  .hw-card h4, .notice-card h4{ font-size:0.98rem; margin-bottom:4px; }
+  .hw-card p, .notice-card p{ font-size:0.85rem; color:var(--ink-soft); }
+  .hw-meta, .notice-meta{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+
+  .class-card{
+    border:2.5px solid var(--ink); border-radius:16px; padding:18px;
+    background: var(--card-white); position:relative;
+  }
+  .class-card .cc-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .class-card h4{ font-size:1.05rem; }
+  .class-card .count{ font-family:'Fredoka',sans-serif; font-size:1.6rem; color:var(--purple); margin-top:8px; }
+  .class-card .lbl{ font-size:0.78rem; color:var(--ink-soft); font-weight:600; }
+
+  .menu-toggle{
+    display:none; width:40px; height:40px; border:2.5px solid var(--ink);
+    border-radius:10px; background:var(--yellow); align-items:center; justify-content:center;
+  }
+
+  @media (max-width: 1000px){
+    .stats-row{ grid-template-columns: repeat(2,1fr); }
+    .grid-2, .grid-3{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px){
+    .sidebar{ position:fixed; left:-260px; z-index:50; transition: left .2s ease; box-shadow: var(--shadow); }
+    .sidebar.open{ left:0; }
+    .menu-toggle{ display:flex; }
+    .content{ padding: 22px 18px 50px; }
+    .topbar{ padding: 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo"><span class="sb-badge">V</span> Vidya Hub</div>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-page="dashboard"><span class="ic">📊</span> Dashboard</button>
+      <button class="sb-link" data-page="add-student"><span class="ic">➕</span> Add Student</button>
+      <button class="sb-link" data-page="manage-students"><span class="ic">👥</span> Manage Students</button>
+      <button class="sb-link" data-page="homework"><span class="ic">📝</span> Homework</button>
+      <button class="sb-link" data-page="notices"><span class="ic">📢</span> Notices</button>
+      <button class="sb-link" data-page="classes"><span class="ic">🏫</span> Classes</button>
+    </nav>
+    <div class="sb-foot">
+      <a href="index.html">⬅ Back to Home</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="sub" id="pageSub">Overview of your school</div>
+        </div>
+      </div>
+      <div class="admin-chip"><span class="av">A</span> Admin</div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="page active" id="page-dashboard">
+        <div class="stats-row">
+          <div class="stat-card c1"><span class="ic">👥</span><div class="num" id="statStudents">0</div><div class="lbl">Total Students</div></div>
+          <div class="stat-card c2"><span class="ic">🏫</span><div class="num" id="statClasses">0</div><div class="lbl">Total Classes</div></div>
+          <div class="stat-card c3"><span class="ic">📝</span><div class="num" id="statHomework">0</div><div class="lbl">Homework Posted</div></div>
+          <div class="stat-card c4"><span class="ic">📢</span><div class="num" id="statNotices">0</div><div class="lbl">Active Notices</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Recently Added Students</h3></div>
+            <div id="recentStudents"><div class="empty-state"><div class="em-ic">🧑‍🎓</div>No students added yet.</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Latest Notices</h3></div>
+            <div id="recentNotices"><div class="empty-state"><div class="em-ic">📢</div>No notices posted yet.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ADD STUDENT ===== -->
+      <section class="page" id="page-add-student">
+        <div class="panel">
+          <span class="eyebrow">➕ New Admission</span>
+          <div class="panel-head"><h3>Add a New Student</h3></div>
+          <form id="addStudentForm">
+            <div class="grid-3">
+              <div class="field"><label for="stuName">Full Name</label><input type="text" id="stuName" required placeholder="e.g. Riya Shah"></div>
+              <div class="field"><label for="stuClass">Class</label>
+                <select id="stuClass" required><option value="">Select class</option></select>
+              </div>
+              <div class="field"><label for="stuRoll">Roll No.</label><input type="text" id="stuRoll" required placeholder="e.g. 24"></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="stuPhone">Parent Contact</label><input type="tel" id="stuPhone" placeholder="e.g. 9876543210"></div>
+              <div class="field"><label for="stuUser">Username (auto-generated)</label><input type="text" id="stuUser" placeholder="Click generate →"></div>
+              <div class="field"><label for="stuPass">Password (auto-generated)</label><input type="text" id="stuPass" placeholder="Click generate →"></div>
+            </div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-yellow" id="genCredBtn">🔐 Generate Username & Password</button>
+              <button type="submit" class="btn btn-coral">Add Student</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== MANAGE STUDENTS ===== -->
+      <section class="page" id="page-manage-students">
+        <div class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">👥 All Students</span><h3>Manage Students</h3></div>
+            <input type="text" id="studentSearch" placeholder="🔍 Search by name or class..." style="padding:10px 14px; border:2px solid var(--ink); border-radius:30px; font-family:'Inter',sans-serif; min-width:220px;">
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Class</th><th>Roll No.</th><th>Username</th><th>Password</th><th>Actions</th></tr></thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="studentsEmpty" class="empty-state"><div class="em-ic">🧑‍🎓</div>No students yet — add one from the "Add Student" tab.</div>
+        </div>
+      </section>
+
+      <!-- ===== HOMEWORK ===== -->
+      <section class="page" id="page-homework">
+        <div class="grid-2" style="align-items:start;">
+          <div class="panel">
+            <span class="eyebrow">📝 Assign</span>
+            <div class="panel-head"><h3>Post Homework</h3></div>
+            <form id="hwForm">
+              <div class="field"><label for="hwClass">Class</label>
+                <select id="hwClass" required><option value="">Select class</option></select>
+              </div>
+              <div class="field"><label for="hwSubject">Subject</label><input type="text" id="hwSubject" required placeholder="e.g. Mathematics"></div>
+              <div class="field"><label for="hwTitle">Title</label><input type="text" id="hwTitle" required placeholder="e.g. Chapter 4 Exercises"></div>
+              <div class="field"><label for="hwDue">Due Date</label><input type="date" id="hwDue" required></div>
+              <div class="field"><label for="hwDesc">Description</label><textarea id="hwDesc" placeholder="Instructions for students..."></textarea></div>
+              <button type="submit" class="btn btn-green">Post Homework</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Posted Homework</h3></div>
+            <div id="hwList"><div class="empty-state"><div class="em-ic">📝</div>No homework posted yet.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== NOTICES ===== -->
+      <section class="page" id="page-notices">
+        <div class="grid-2" style="align-items:start;">
+          <div class="panel">
+            <span class="eyebrow">📢 Announce</span>
+            <div class="panel-head"><h3>Post a Notice</h3></div>
+            <form id="noticeForm">
+              <div class="field"><label for="noticeTitle">Title</label><input type="text" id="noticeTitle" required placeholder="e.g. Annual Sports Day"></div>
+              <div class="field"><label for="noticeMsg">Message</label><textarea id="noticeMsg" required placeholder="Notice details..."></textarea></div>
+              <div class="field"><label for="noticeAudience">Audience</label>
+                <select id="noticeAudience">
+                  <option value="All">All Students</option>
+                  <option value="Staff">Staff Only</option>
+                  <option value="Parents">Parents</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Notice</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>All Notices</h3></div>
+            <div id="noticeList"><div class="empty-state"><div class="em-ic">📢</div>No notices published yet.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CLASSES ===== -->
+      <section class="page" id="page-classes">
+        <div class="panel">
+          <span class="eyebrow">🏫 Setup</span>
+          <div class="panel-head"><h3>Add a Class</h3></div>
+          <form id="classForm" class="grid-3">
+            <div class="field"><label for="className">Class Name</label><input type="text" id="className" required placeholder="e.g. Class 10"></div>
+            <div class="field"><label for="classSection">Section</label><input type="text" id="classSection" placeholder="e.g. A"></div>
+            <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-coral">Add Class</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>All Classes</h3></div>
+          <div id="classGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px;">
+          </div>
+          <div id="classesEmpty" class="empty-state"><div class="em-ic">🏫</div>No classes added yet.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ <span id="toastMsg">Done</span></div>
+
+<script>
+  // ---------- IN-MEMORY STATE (resets on page reload — no backend attached) ----------
+  let students = [];
+  let classes = [];
+  let homework = [];
+  let notices = [];
+  let idCounter = 1;
+
+  // ---------- NAVIGATION ----------
+  const links = document.querySelectorAll('.sb-link');
+  const pages = document.querySelectorAll('.page');
+  const titles = {
+    dashboard: ["Dashboard", "Overview of your school"],
+    'add-student': ["Add Student", "Enroll a new student and generate login credentials"],
+    'manage-students': ["Manage Students", "View, search and manage all enrolled students"],
+    homework: ["Homework", "Assign and track homework by class"],
+    notices: ["Notices", "Publish announcements for students, staff or parents"],
+    classes: ["Classes", "Set up classes and sections"]
+  };
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      links.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const key = link.dataset.page;
+      pages.forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + key).classList.add('active');
+      document.getElementById('pageTitle').textContent = titles[key][0];
+      document.getElementById('pageSub').textContent = titles[key][1];
+      document.getElementById('sidebar').classList.remove('open');
+    });
+  });
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  // ---------- TOAST ----------
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ---------- HELPERS ----------
+  function randomPassword(len=8){
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let out = '';
+    for(let i=0;i<len;i++) out += chars[Math.floor(Math.random()*chars.length)];
+    return out;
+  }
+  function slug(text){
+    return (text || '').toLowerCase().trim().split(' ')[0].replace(/[^a-z]/g,'');
+  }
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ---------- CLASS DROPDOWNS ----------
+  function refreshClassDropdowns(){
+    const selects = [document.getElementById('stuClass'), document.getElementById('hwClass')];
+    selects.forEach(sel => {
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Select class</option>' +
+        classes.map(c => `<option value="${escapeHtml(c.name + (c.section ? ' - ' + c.section : ''))}">${escapeHtml(c.name + (c.section ? ' - ' + c.section : ''))}</option>`).join('');
+      sel.value = current;
+    });
+  }
+
+  // ---------- DASHBOARD ----------
+  function refreshDashboard(){
+    document.getElementById('statStudents').textContent = students.length;
+    document.getElementById('statClasses').textContent = classes.length;
+    document.getElementById('statHomework').textContent = homework.length;
+    document.getElementById('statNotices').textContent = notices.length;
+
+    const recentStu = document.getElementById('recentStudents');
+    if(students.length === 0){
+      recentStu.innerHTML = '<div class="empty-state"><div class="em-ic">🧑‍🎓</div>No students added yet.</div>';
+    } else {
+      recentStu.innerHTML = students.slice(-5).reverse().map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1.5px solid var(--bg-soft);">
+          <div>
+            <div style="font-weight:600;">${escapeHtml(s.name)}</div>
+            <div style="font-size:0.8rem; color:var(--ink-soft);">${escapeHtml(s.className)} · Roll ${escapeHtml(s.roll)}</div>
+          </div>
+          <span class="pill purple mono">${escapeHtml(s.username)}</span>
+        </div>`).join('');
+    }
+
+    const recentNot = document.getElementById('recentNotices');
+    if(notices.length === 0){
+      recentNot.innerHTML = '<div class="empty-state"><div class="em-ic">📢</div>No notices posted yet.</div>';
+    } else {
+      recentNot.innerHTML = notices.slice(-4).reverse().map(n => `
+        <div style="padding:10px 0; border-bottom:1.5px solid var(--bg-soft);">
+          <div style="font-weight:600;">${escapeHtml(n.title)}</div>
+          <div style="font-size:0.8rem; color:var(--ink-soft);">${escapeHtml(n.audience)} · ${escapeHtml(n.date)}</div>
+        </div>`).join('');
+    }
+  }
+
+  // ---------- ADD STUDENT ----------
+  document.getElementById('genCredBtn').addEventListener('click', () => {
+    const name = document.getElementById('stuName').value.trim();
+    const roll = document.getElementById('stuRoll').value.trim();
+    if(!name || !roll){
+      showToast('⚠️ Enter name & roll no. first');
+      return;
+    }
+    document.getElementById('stuUser').value = slug(name) + roll;
+    document.getElementById('stuPass').value = randomPassword();
+  });
+
+  document.getElementById('addStudentForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('stuName').value.trim();
+    const className = document.getElementById('stuClass').value;
+    const roll = document.getElementById('stuRoll').value.trim();
+    const phone = document.getElementById('stuPhone').value.trim();
+    let username = document.getElementById('stuUser').value.trim();
+    let password = document.getElementById('stuPass').value.trim();
+
+    if(!username || !password){
+      username = slug(name) + roll;
+      password = randomPassword();
+    }
+
+    students.push({ id: idCounter++, name, className, roll, phone, username, password, visible:false });
+    e.target.reset();
+    refreshClassDropdowns();
+    refreshStudents();
+    refreshDashboard();
+    showToast('✅ Student added — share the login below');
+  });
+
+  // ---------- MANAGE STUDENTS ----------
+  function refreshStudents(filter=''){
+    const tbody = document.getElementById('studentsTableBody');
+    const empty = document.getElementById('studentsEmpty');
+    const filtered = students.filter(s =>
+      s.name.toLowerCase().includes(filter.toLowerCase()) ||
+      s.className.toLowerCase().includes(filter.toLowerCase())
+    );
+    if(filtered.length === 0){
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(s => `
+      <tr>
+        <td><b>${escapeHtml(s.name)}</b>${s.phone ? `<div style="font-size:0.76rem;color:var(--ink-soft);">${escapeHtml(s.phone)}</div>` : ''}</td>
+        <td><span class="pill green">${escapeHtml(s.className || '—')}</span></td>
+        <td>${escapeHtml(s.roll)}</td>
+        <td><span class="cred-box mono">${escapeHtml(s.username)}</span></td>
+        <td>
+          <span class="cred-box mono">
+            <span id="pw-${s.id}">${s.visible ? escapeHtml(s.password) : '••••••••'}</span>
+            <button class="eye-btn" onclick="togglePw(${s.id})" aria-label="Show password">${s.visible ? '🙈' : '👁️'}</button>
+          </span>
+        </td>
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" onclick="editStudent(${s.id})" title="Edit">✏️</button>
+            <button class="icon-btn" onclick="resetPassword(${s.id})" title="Reset password">🔄</button>
+            <button class="icon-btn danger" onclick="deleteStudent(${s.id})" title="Delete">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function togglePw(id){
+    const s = students.find(x => x.id === id);
+    s.visible = !s.visible;
+    refreshStudents(document.getElementById('studentSearch').value);
+  }
+
+  function resetPassword(id){
+    const s = students.find(x => x.id === id);
+    s.password = randomPassword();
+    s.visible = true;
+    refreshStudents(document.getElementById('studentSearch').value);
+    showToast('🔄 New password generated for ' + s.name);
+  }
+
+  function deleteStudent(id){
+    const s = students.find(x => x.id === id);
+    if(!confirm(`Remove ${s.name} from the system?`)) return;
+    students = students.filter(x => x.id !== id);
+    refreshStudents(document.getElementById('studentSearch').value);
+    refreshDashboard();
+    showToast('🗑️ Student removed');
+  }
+
+  function editStudent(id){
+    const s = students.find(x => x.id === id);
+    const newName = prompt('Edit student name:', s.name);
+    if(newName === null) return;
+    const newClass = prompt('Edit class:', s.className);
+    if(newClass === null) return;
+    const newRoll = prompt('Edit roll no.:', s.roll);
+    if(newRoll === null) return;
+    s.name = newName.trim() || s.name;
+    s.className = newClass.trim() || s.className;
+    s.roll = newRoll.trim() || s.roll;
+    refreshStudents(document.getElementById('studentSearch').value);
+    refreshDashboard();
+    showToast('✏️ Student details updated');
+  }
+
+  document.getElementById('studentSearch').addEventListener('input', e => {
+    refreshStudents(e.target.value);
+  });
+
+  // ---------- HOMEWORK ----------
+  document.getElementById('hwForm').addEventListener('submit', e => {
+    e.preventDefault();
+    homework.push({
+      id: idCounter++,
+      className: document.getElementById('hwClass').value,
+      subject: document.getElementById('hwSubject').value.trim(),
+      title: document.getElementById('hwTitle').value.trim(),
+      due: document.getElementById('hwDue').value,
+      desc: document.getElementById('hwDesc').value.trim()
+    });
+    e.target.reset();
+    refreshHomework();
+    refreshDashboard();
+    showToast('✅ Homework posted');
+  });
+
+  function refreshHomework(){
+    const list = document.getElementById('hwList');
+    if(homework.length === 0){
+      list.innerHTML = '<div class="empty-state"><div class="em-ic">📝</div>No homework posted yet.</div>';
+      return;
+    }
+    list.innerHTML = homework.slice().reverse().map(h => `
+      <div class="hw-card">
+        <div>
+          <h4>${escapeHtml(h.title)}</h4>
+          <p>${escapeHtml(h.desc || 'No additional instructions.')}</p>
+          <div class="hw-meta">
+            <span class="pill purple">${escapeHtml(h.className || 'All')}</span>
+            <span class="pill green">${escapeHtml(h.subject)}</span>
+            <span class="pill coral">Due ${escapeHtml(h.due || '—')}</span>
+          </div>
+        </div>
+        <button class="icon-btn danger" onclick="deleteHomework(${h.id})" title="Delete">🗑️</button>
+      </div>`).join('');
+  }
+
+  function deleteHomework(id){
+    homework = homework.filter(h => h.id !== id);
+    refreshHomework();
+    refreshDashboard();
+    showToast('🗑️ Homework removed');
+  }
+
+  // ---------- NOTICES ----------
+  document.getElementById('noticeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    notices.push({
+      id: idCounter++,
+      title: document.getElementById('noticeTitle').value.trim(),
+      message: document.getElementById('noticeMsg').value.trim(),
+      audience: document.getElementById('noticeAudience').value,
+      date: new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })
+    });
+    e.target.reset();
+    refreshNotices();
+    refreshDashboard();
+    showToast('✅ Notice published');
+  });
+
+  function refreshNotices(){
+    const list = document.getElementById('noticeList');
+    if(notices.length === 0){
+      list.innerHTML = '<div class="empty-state"><div class="em-ic">📢</div>No notices published yet.</div>';
+      return;
+    }
+    list.innerHTML = notices.slice().reverse().map(n => `
+      <div class="notice-card">
+        <div>
+          <h4>${escapeHtml(n.title)}</h4>
+          <p>${escapeHtml(n.message)}</p>
+          <div class="notice-meta">
+            <span class="pill purple">${escapeHtml(n.audience)}</span>
+            <span class="pill green">${escapeHtml(n.date)}</span>
+          </div>
+        </div>
+        <button class="icon-btn danger" onclick="deleteNotice(${n.id})" title="Delete">🗑️</button>
+      </div>`).join('');
+  }
+
+  function deleteNotice(id){
+    notices = notices.filter(n => n.id !== id);
+    refreshNotices();
+    refreshDashboard();
+    showToast('🗑️ Notice removed');
+  }
+
+  // ---------- CLASSES ----------
+  document.getElementById('classForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('className').value.trim();
+    const section = document.getElementById('classSection').value.trim();
+    classes.push({ id: idCounter++, name, section });
+    e.target.reset();
+    refreshClasses();
+    refreshClassDropdowns();
+    refreshDashboard();
+    showToast('✅ Class added');
+  });
+
+  function refreshClasses(){
+    const grid = document.getElementById('classGrid');
+    const empty = document.getElementById('classesEmpty');
+    if(classes.length === 0){
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    grid.innerHTML = classes.map(c => {
+      const full = c.name + (c.section ? ' - ' + c.section : '');
+      const count = students.filter(s => s.className === full).length;
+      return `
+      <div class="class-card">
+        <div class="cc-top">
+          <div>
+            <h4>${escapeHtml(c.name)}</h4>
+            <div class="lbl">${c.section ? 'Section ' + escapeHtml(c.section) : 'No section'}</div>
+          </div>
+          <button class="icon-btn danger" onclick="deleteClass(${c.id})" title="Delete">🗑️</button>
+        </div>
+        <div class="count">${count}</div>
+        <div class="lbl">Students enrolled</div>
+      </div>`;
+    }).join('');
+  }
+
+  function deleteClass(id){
+    classes = classes.filter(c => c.id !== id);
+    refreshClasses();
+    refreshClassDropdowns();
+    refreshDashboard();
+    showToast('🗑️ Class removed');
+  }
+
+  // ---------- INIT ----------
+  refreshClassDropdowns();
+  refreshStudents();
+  refreshHomework();
+  refreshNotices();
+  refreshClasses();
+  refreshDashboard();
+</script>
+</body>
+</html>
